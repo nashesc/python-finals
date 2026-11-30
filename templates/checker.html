@@ -1,21 +1,17 @@
 {% extends 'base.html' %}
-{% block head %}
-   <style>
-      #reader__scan_region { min-height: 260px; }
-      #qr-shaded-region { box-sizing: border-box !important; }
-   </style>
-{% endblock %}
+{% block head %}{% endblock %}
 
 {% block content %}
-   <h1 class="df-braces">QR Gate Check-In</h1>
+   <p class="label">EVENT GATE VERIFICATION</p>
+   <h1 class="df-braces gradient-text">QR Gate Check-In</h1>
    <div class="checker-grid">
       <section class="df-card">
-         <h2 class="df-braces">QR Gate Scanner</h2>
+         <h2 class="df-braces gradient-text">QR Gate Scanner</h2>
          <div id="reader"></div>
       </section>
 
       <section class="df-sky pixels">
-         <h2 class="df-braces">Attendee Pass Verification</h2>
+         <h2 class="df-braces gradient-text">Attendee Pass Verification</h2>
          {% set attendee = attendees[0] if attendees else none %}
          {% if scanned %}
             {% if attendee %}

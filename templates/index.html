@@ -3,23 +3,26 @@
 {% block content %}
    <div class="login-shell df-grid">
       <section class="hero pixels df-card">
-         <h1 class="df-braces">DevFest</h1>
+         <p class="label">GDG CEBU PRESENTS</p>
+         <h1 class="df-braces gradient-text">DevFest</h1>
          <p class="label">DEVFEST CEBU 2026</p>
          <span class="year-pill">CEBU 2026</span>
-         <h2>DEVFEST<br>CEBU 2026</h2>
+         <h2>DEVFEST<br><span class="gradient-text">CEBU 2026</span></h2>
          <p>Community-Driven Tech Conference &bull; Attendee &amp; QR Pass Portal</p>
+         <p class="label">ORGANIZER ACCESS ONLY</p>
       </section>
 
       <section class="df-sky pixels login-card">
-         <h2>SIGN IN</h2>
+         <p class="label">SECURE CONSOLE</p>
+         <h2>WELCOME BACK</h2>
          <form action="{{ url_for('userlogin') }}" method="post">
             <p>
                <label for="email" class="label">EMAIL</label>
-               <input type="email" id="email" name="email" required autocomplete="username">
+               <input type="email" id="email" name="email" required autocomplete="username" placeholder="admin@gdgcebu.org">
             </p>
             <p>
                <label for="password" class="label">PASSWORD</label>
-               <input type="password" id="password" name="password" required autocomplete="current-password">
+               <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter your password">
             </p>
             <p>
                <button type="submit" class="df-btn df-btn-primary">SIGN IN TO CONSOLE</button>

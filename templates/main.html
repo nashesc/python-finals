@@ -1,14 +1,8 @@
 {% extends 'base.html' %}
-{% block head %}
-   <style>
-      .w3-modal { z-index: 40; }
-      .w3-modal-content { box-shadow: 0 24px 60px rgba(0,0,0,0.55); }
-      .avatar img { width: 100%; height: 100%; object-fit: cover; }
-   </style>
-{% endblock %}
+{% block head %}{% endblock %}
 
 {% block content %}
-   <h1 class="df-braces">Attendee Dashboard</h1>
+   <h1 class="df-braces gradient-text">Attendee Dashboard</h1>
 
    <section class="df-grid stats">
       <div class="df-card stat"><span class="label">TOTAL REGISTERED</span><div class="num mono">{{ counts.total }}</div></div>
@@ -97,9 +91,9 @@
    <div id="addmodal" class="w3-modal">
       <div class="w3-modal-content df-card modal-card">
          <span onclick="closeadd()" class="w3-button w3-display-topright" aria-label="Close">&times;</span>
-         <h2 class="df-braces">Add Attendee</h2>
+         <h2 class="df-braces gradient-text">Add Attendee</h2>
          <form id="addform" onsubmit="submitAdd(event)">
-            <div class="df-grid" style="grid-template-columns:320px 1fr">
+            <div class="modal-grid">
                <div>
                   <div id="camera" class="cam-box"></div>
                   <div id="picture" class="cam-box" style="display:none"></div>
@@ -130,10 +124,10 @@
    <div id="editmodal" class="w3-modal">
       <div class="w3-modal-content df-card modal-card">
          <span onclick="closeedit()" class="w3-button w3-display-topright" aria-label="Close">&times;</span>
-         <h2 class="df-braces">Edit Attendee / QR Pass</h2>
+         <h2 class="df-braces gradient-text">Edit Attendee / QR Pass</h2>
          <form id="editform" onsubmit="submitEdit(event)">
             <input type="hidden" name="id" id="eid">
-            <div class="df-grid" style="grid-template-columns:320px 1fr">
+            <div class="modal-grid">
                <div>
                   <div id="ecamera" class="cam-box"></div>
                   <div id="epicture" class="cam-box" style="display:none"></div>

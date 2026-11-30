@@ -1,12 +1,9 @@
 {% extends 'base.html' %}
-{% block head %}
-   <style>
-      .camera-pass { width: 100%; max-width: 320px; aspect-ratio: 4/3; margin: 0 auto; }
-   </style>
-{% endblock %}
+{% block head %}{% endblock %}
 
 {% block content %}
-   <h1 class="df-braces">Kiosk Registration</h1>
+   <p class="label">ON-SITE REGISTRATION</p>
+   <h1 class="df-braces gradient-text">Kiosk Registration</h1>
    <div class="kiosk-grid">
       <section class="df-card">
          <h2>ATTENDEE DETAILS</h2>
@@ -28,7 +25,7 @@
       </section>
 
       <section class="df-sky pixels">
-         <h2>PASS PREVIEW</h2>
+         <h2 class="gradient-text">PASS PREVIEW</h2>
          <div id="picture" class="cam-box camera-pass">
             <span class="label">NO PHOTO SNAPPED</span>
          </div>
