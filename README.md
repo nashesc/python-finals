@@ -1,1 +1,1 @@
--- Python Finals --
+-- For educational purpose only --
