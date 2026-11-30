@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block head %}
+   <style>
+      #reader__scan_region { min-height: 260px; }
+      #qr-shaded-region { box-sizing: border-box !important; }
+   </style>
+{% endblock %}
+
+{% block content %}
+   <h1 class="df-braces">QR Gate Check-In</h1>
+   <div class="checker-grid">
+      <section class="df-card">
+         <h2 class="df-braces">QR Gate Scanner</h2>
+         <div id="reader"></div>
+      </section>
+
+      <section class="df-sky pixels">
+         <h2 class="df-braces">Attendee Pass Verification</h2>
+         {% set attendee = attendees[0] if attendees else none %}
+         {% if scanned %}
+            {% if attendee %}
+               {% if attendee['role'] == 'speaker' %}
+                  <div class="banner banner-speaker">VERIFIED SPEAKER &mdash; VIP ACCESS</div>
+               {% elif attendee['role'] == 'volunteer' %}
+                  <div class="banner banner-volunteer">VERIFIED VOLUNTEER &mdash; EVENT CREW</div>
+               {% else %}
+                  <div class="banner banner-participant">VERIFIED PARTICIPANT &mdash; GENERAL PASS</div>
+               {% endif %}
+            {% else %}
+               <div class="banner banner-invalid">ATTENDEE NOT FOUND &mdash; INVALID QR</div>
+            {% endif %}
+         {% else %}
+            <div class="banner" style="background:#1E293B">AWAITING QR SCAN</div>
+         {% endif %}
+
+         <div class="pass-photo">
+            {% if attendee and attendee['image'] %}
+               <img src="{{ url_for('static', filename=attendee['image']) }}" alt="Attendee Photo">
+            {% else %}
+               <span class="label">NO PHOTO ON FILE</span>
+            {% endif %}
+         </div>
+         <table class="pass-table">
+            <tr><td class="label">IDNO</td><td class="mono">{{ attendee['idno'] if attendee else '' }}</td></tr>
+            <tr><td class="label">LASTNAME</td><td>{{ attendee['lastname']|upper if attendee else '' }}</td></tr>
+            <tr><td class="label">FIRSTNAME</td><td>{{ attendee['firstname']|upper if attendee else '' }}</td></tr>
+            <tr><td class="label">CONTACT NO.</td><td class="mono">{{ attendee['contact_no'] if attendee else '' }}</td></tr>
+            <tr><td class="label">AGE</td><td class="mono">{{ attendee['age'] if attendee else '' }}</td></tr>
+            <tr><td class="label">ROLE</td><td>{{ attendee['role']|upper if attendee else '' }}</td></tr>
+         </table>
+      </section>
+   </div>
+
+   <script src="{{ url_for('static', filename='js/html5-qrcode.min.js') }}"></script>
+   <script>
+      let isRedirecting = false;
+
+      function onScanSuccess(decodedText) {
+         if (isRedirecting) return;
+         isRedirecting = true;
+         location.href = '/checkattendee?idno=' + encodeURIComponent(decodedText.trim());
+      }
+
+      const scanner = new Html5QrcodeScanner('reader', {
+         fps: 10,
+         qrbox: function(viewfinderWidth, viewfinderHeight) {
+            const size = Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.70);
+            return { width: size, height: size };
+         }
+      });
+      scanner.render(onScanSuccess);
+
+      function syncQrBox() {
+         const region = document.getElementById('reader__scan_region');
+         const shaded = document.getElementById('qr-shaded-region');
+         if (!region || !shaded) return;
+         const w = region.clientWidth;
+         const h = region.clientHeight;
+         if (!w || !h) return;
+         const box = Math.floor(Math.min(w, h) * 0.70);
+         const tb = Math.max(0, Math.floor((h - box) / 2));
+         const lr = Math.max(0, Math.floor((w - box) / 2));
+         shaded.style.borderWidth = tb + 'px ' + lr + 'px';
+      }
+
+      new ResizeObserver(syncQrBox).observe(document.getElementById('reader'));
+      window.addEventListener('resize', syncQrBox);
+   </script>
+{% endblock %}

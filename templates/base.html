@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>DevFest Cebu 2026 | Attendee &amp; QR Pass Portal</title>
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="{{ url_for('static', filename='css/w3.css') }}">
+   <link rel="stylesheet" href="{{ url_for('static', filename='css/devfest.css') }}">
+   {% block head %}{% endblock %}
+</head>
+<body>
+   <nav class="df-nav">
+      <div class="df-brand">
+         <span class="df-brackets" aria-hidden="true"><span>&lt;</span><span>/</span><span>&gt;</span><span>&#9670;</span></span>
+         <span>GDG Cebu</span>
+         <span>DEVFEST</span>
+         <span class="year-pill">CEBU 2026</span>
+      </div>
+      <div class="df-menu">
+         {% block menu %}
+            <a href="{{ url_for('main') }}" class="df-btn df-btn-sm">DASHBOARD</a>
+            <a href="{{ url_for('register') }}" class="df-btn df-btn-sm">KIOSK REGISTER</a>
+            <a href="{{ url_for('checker') }}" class="df-btn df-btn-sm">QR CHECKER</a>
+            <a href="{{ url_for('logout') }}" class="df-btn df-btn-sm">LOGOUT</a>
+         {% endblock %}
+      </div>
+   </nav>
+
+   {% with messages = get_flashed_messages() %}
+      {% if messages %}
+         {% for message in messages %}
+            <div class="df-flash {% if 'PROPERLY' in message or 'FAILED' in message or 'INVALID' in message %}df-flash-warn{% endif %}" role="status">
+               <b>{{ message }}</b>
+            </div>
+         {% endfor %}
+      {% endif %}
+   {% endwith %}
+
+   <main class="w3-container w3-padding-16">
+      <div class="df-wrap">
+         {% block content %}{% endblock %}
+      </div>
+   </main>
+
+   <footer>Copyright &copy; GDG Cebu &middot; DevFest Cebu 2026</footer>
+</body>
+</html>

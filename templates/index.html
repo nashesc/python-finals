@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+   <div class="login-shell df-grid">
+      <section class="hero pixels df-card">
+         <h1 class="df-braces">DevFest</h1>
+         <p class="label">DEVFEST CEBU 2026</p>
+         <span class="year-pill">CEBU 2026</span>
+         <h2>DEVFEST<br>CEBU 2026</h2>
+         <p>Community-Driven Tech Conference &bull; Attendee &amp; QR Pass Portal</p>
+      </section>
+
+      <section class="df-sky pixels login-card">
+         <h2>SIGN IN</h2>
+         <form action="{{ url_for('userlogin') }}" method="post">
+            <p>
+               <label for="email" class="label">EMAIL</label>
+               <input type="email" id="email" name="email" required autocomplete="username">
+            </p>
+            <p>
+               <label for="password" class="label">PASSWORD</label>
+               <input type="password" id="password" name="password" required autocomplete="current-password">
+            </p>
+            <p>
+               <button type="submit" class="df-btn df-btn-primary">SIGN IN TO CONSOLE</button>
+            </p>
+         </form>
+      </section>
+   </div>
+{% endblock %}

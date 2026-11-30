@@ -1,0 +1,414 @@
+{% extends 'base.html' %}
+{% block head %}
+   <style>
+      .w3-modal { z-index: 40; }
+      .w3-modal-content { box-shadow: 0 24px 60px rgba(0,0,0,0.55); }
+      .avatar img { width: 100%; height: 100%; object-fit: cover; }
+   </style>
+{% endblock %}
+
+{% block content %}
+   <h1 class="df-braces">Attendee Dashboard</h1>
+
+   <section class="df-grid stats">
+      <div class="df-card stat"><span class="label">TOTAL REGISTERED</span><div class="num mono">{{ counts.total }}</div></div>
+      <div class="df-card stat stat-accent-red"><span class="label">SPEAKERS</span><div class="num mono">{{ counts.speaker }}</div></div>
+      <div class="df-card stat stat-accent-green"><span class="label">VOLUNTEERS</span><div class="num mono">{{ counts.volunteer }}</div></div>
+      <div class="df-card stat stat-accent-blue"><span class="label">PARTICIPANTS</span><div class="num mono">{{ counts.participant }}</div></div>
+   </section>
+
+   <div class="controls">
+      <div class="tabs">
+         {% for value, label in [('all','ALL'), ('speaker','SPEAKER'), ('volunteer','VOLUNTEER'), ('participant','PARTICIPANT')] %}
+            <a href="{{ url_for('main', role=value, sort=sort_key) }}" class="df-btn df-btn-sm {% if role_filter == value %}tab-active{% endif %}">{{ label }}</a>
+         {% endfor %}
+      </div>
+      <label class="label" for="sortSelect">SORT BY</label>
+      <select id="sortSelect" onchange="location.href='/main?role={{ role_filter }}&sort=' + this.value;">
+         <option value="role_priority" {% if sort_key == 'role_priority' %}selected{% endif %}>Role: Speaker &rarr; Volunteer &rarr; Participant</option>
+         <option value="role_reverse" {% if sort_key == 'role_reverse' %}selected{% endif %}>Role: Participant &rarr; Volunteer &rarr; Speaker</option>
+         <option value="id_desc" {% if sort_key == 'id_desc' %}selected{% endif %}>Registration Order: Newest First</option>
+         <option value="lastname_asc" {% if sort_key == 'lastname_asc' %}selected{% endif %}>Last Name: A &rarr; Z</option>
+         <option value="age_asc" {% if sort_key == 'age_asc' %}selected{% endif %}>Age: Youngest &rarr; Oldest</option>
+         <option value="age_desc" {% if sort_key == 'age_desc' %}selected{% endif %}>Age: Oldest &rarr; Youngest</option>
+      </select>
+      <input type="search" id="searchInput" placeholder="SEARCH ID / NAME / CONTACT" aria-label="Search attendees" oninput="filterTable()">
+      <button type="button" id="addbtn" onclick="openadd()" class="df-btn df-btn-primary">+ ADD ATTENDEE</button>
+   </div>
+
+   <section class="df-card table-card">
+      <table class="attendee-table">
+         <thead>
+            <tr>
+               <th class="desktop-only">ID</th>
+               <th>Photo</th>
+               <th class="desktop-only">ID No.</th>
+               <th class="desktop-only">Lastname</th>
+               <th class="desktop-only">Firstname</th>
+               <th class="desktop-only">Contact No.</th>
+               <th class="desktop-only">Age</th>
+               <th>Role</th>
+               <th>Actions</th>
+            </tr>
+         </thead>
+         <tbody id="attendeeRows">
+            {% for a in slist %}
+               {% set initials = (a['firstname'][:1] ~ a['lastname'][:1])|upper %}
+               <tr data-search="{{ (a['idno'] ~ ' ' ~ a['lastname'] ~ ' ' ~ a['firstname'] ~ ' ' ~ a['contact_no'])|lower }}">
+                  <td class="desktop-only mono">{{ a['id'] }}</td>
+                  <td>
+                     {% if a['image'] %}
+                        <span class="avatar"><img src="{{ url_for('static', filename=a['image']) }}" alt="{{ a['firstname'] }} {{ a['lastname'] }}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><span class="avatar" style="display:none">{{ initials }}</span></span>
+                     {% else %}
+                        <span class="avatar">{{ initials }}</span>
+                     {% endif %}
+                  </td>
+                  <td class="desktop-only mono">{{ a['idno'] }}</td>
+                  <td class="desktop-only">{{ a['lastname'] }}</td>
+                  <td class="desktop-only">{{ a['firstname'] }}</td>
+                  <td class="desktop-only mono">{{ a['contact_no'] }}</td>
+                  <td class="desktop-only mono">{{ a['age'] }}</td>
+                  <td class="mobile-only">
+                     <b class="mono">{{ a['idno'] }}</b><br>{{ a['lastname'] }}, {{ a['firstname'] }}<br>
+                     <span class="mono df-muted">{{ a['contact_no'] }} &bull; {{ a['age'] }}</span>
+                  </td>
+                  <td><span class="role-pill role-{{ a['role'] }}">{{ a['role']|upper }}</span></td>
+                  <td>
+                     <button type="button" class="df-btn df-btn-sm" onclick="openedit(this)"
+                        data-id="{{ a['id'] }}" data-idno="{{ a['idno'] }}"
+                        data-lastname="{{ a['lastname'] }}" data-firstname="{{ a['firstname'] }}"
+                        data-contact="{{ a['contact_no'] }}" data-age="{{ a['age'] }}"
+                        data-role="{{ a['role'] }}" data-image="{{ a['image'] or '' }}">EDIT / QR PASS</button>
+                     <form action="{{ url_for('deleteattendee') }}" method="post" style="display:inline" onsubmit="return confirm('DELETE THIS ATTENDEE?');">
+                        <input type="hidden" name="id" value="{{ a['id'] }}">
+                        <button type="submit" class="df-btn df-btn-sm df-btn-danger">DELETE</button>
+                     </form>
+                  </td>
+               </tr>
+            {% endfor %}
+            <tr id="noResults" style="display:none"><td colspan="9" class="empty-row">NO MATCHING ATTENDEES</td></tr>
+            {% if not slist %}
+               <tr><td colspan="9" class="empty-row">NO ATTENDEES REGISTERED YET</td></tr>
+            {% endif %}
+         </tbody>
+      </table>
+   </section>
+
+   <div id="addmodal" class="w3-modal">
+      <div class="w3-modal-content df-card modal-card">
+         <span onclick="closeadd()" class="w3-button w3-display-topright" aria-label="Close">&times;</span>
+         <h2 class="df-braces">Add Attendee</h2>
+         <form id="addform" onsubmit="submitAdd(event)">
+            <div class="df-grid" style="grid-template-columns:320px 1fr">
+               <div>
+                  <div id="camera" class="cam-box"></div>
+                  <div id="picture" class="cam-box" style="display:none"></div>
+                  <p><button type="button" id="snapbtn" onclick="toggleSnap()" class="df-btn df-btn-primary"><b>SNAP</b></button></p>
+               </div>
+               <div>
+                  <p><label class="label" for="aidno">IDNO</label><input type="text" id="aidno" name="idno" required inputmode="numeric" maxlength="10" pattern="[0-9]{1,10}" title="Numbers only (max 10 digits)"></p>
+                  <p><label class="label" for="alastname">LASTNAME</label><input type="text" id="alastname" name="lastname" required maxlength="50"></p>
+                  <p><label class="label" for="afirstname">FIRSTNAME</label><input type="text" id="afirstname" name="firstname" required maxlength="50"></p>
+                  <p><label class="label" for="acontact">CONTACT NO.</label><input type="text" id="acontact" name="contact_no" required maxlength="20" pattern="\+?[0-9]{7,15}" title="7-15 digits, optional leading +"></p>
+                  <p><label class="label" for="aage">AGE</label><input type="number" id="aage" name="age" required min="10" max="100"></p>
+                  <p><label class="label" for="arole">ROLE</label><select id="arole" name="role" required>
+                     <option value="" disabled selected>SELECT ROLE</option>
+                     <option value="speaker">SPEAKER</option>
+                     <option value="volunteer">VOLUNTEER</option>
+                     <option value="participant">PARTICIPANT</option>
+                  </select></p>
+                  <p>
+                     <button type="submit" class="df-btn df-btn-primary">SAVE ATTENDEE</button>
+                     <button type="button" onclick="clearAdd()" class="df-btn">CANCEL</button>
+                  </p>
+               </div>
+            </div>
+         </form>
+      </div>
+   </div>
+
+   <div id="editmodal" class="w3-modal">
+      <div class="w3-modal-content df-card modal-card">
+         <span onclick="closeedit()" class="w3-button w3-display-topright" aria-label="Close">&times;</span>
+         <h2 class="df-braces">Edit Attendee / QR Pass</h2>
+         <form id="editform" onsubmit="submitEdit(event)">
+            <input type="hidden" name="id" id="eid">
+            <div class="df-grid" style="grid-template-columns:320px 1fr">
+               <div>
+                  <div id="ecamera" class="cam-box"></div>
+                  <div id="epicture" class="cam-box" style="display:none"></div>
+                  <p><button type="button" id="esnapbtn" onclick="toggleEditSnap()" class="df-btn df-btn-warn"><b>CHANGE PHOTO</b></button></p>
+                  <div class="qr-badge" id="qrbadge">
+                     <p class="label">DEVFEST CEBU 2026 DIGITAL BADGE</p>
+                     <div id="qrcode"></div>
+                     <button type="button" onclick="downloadQR()" class="df-btn df-btn-sm df-btn-primary">DOWNLOAD QR</button>
+                  </div>
+               </div>
+               <div>
+                  <p><label class="label" for="eidno">IDNO</label><input type="text" id="eidno" name="idno" required inputmode="numeric" maxlength="10" pattern="[0-9]{1,10}"></p>
+                  <p><label class="label" for="elastname">LASTNAME</label><input type="text" id="elastname" name="lastname" required maxlength="50"></p>
+                  <p><label class="label" for="efirstname">FIRSTNAME</label><input type="text" id="efirstname" name="firstname" required maxlength="50"></p>
+                  <p><label class="label" for="econtact">CONTACT NO.</label><input type="text" id="econtact" name="contact_no" required maxlength="20" pattern="\+?[0-9]{7,15}"></p>
+                  <p><label class="label" for="eage">AGE</label><input type="number" id="eage" name="age" required min="10" max="100"></p>
+                  <p><label class="label" for="erole">ROLE</label><select id="erole" name="role" required>
+                     <option value="speaker">SPEAKER</option>
+                     <option value="volunteer">VOLUNTEER</option>
+                     <option value="participant">PARTICIPANT</option>
+                  </select></p>
+                  <p>
+                     <button type="submit" class="df-btn df-btn-primary">UPDATE ATTENDEE</button>
+                     <button type="button" onclick="closeedit()" class="df-btn">CANCEL</button>
+                  </p>
+               </div>
+            </div>
+         </form>
+      </div>
+   </div>
+
+   <script src="{{ url_for('static', filename='js/qrcode.min.js') }}"></script>
+   <script src="{{ url_for('static', filename='js/webcam.min.js') }}"></script>
+   <script>
+      let isSnapped = false;
+      let editCamActive = false;
+      let editWebcamAttached = false;
+      let editHasNewSnap = false;
+
+      Webcam.set({
+         width: 320,
+         height: 240,
+         dest_width: 320,
+         dest_height: 240,
+         image_format: 'png',
+         flip_horiz: true
+      });
+
+      function filterTable() {
+         const query = document.getElementById('searchInput').value.trim().toLowerCase();
+         let visible = 0;
+         document.querySelectorAll('#attendeeRows tr[data-search]').forEach(function(row) {
+            const match = row.dataset.search.includes(query);
+            row.style.display = match ? '' : 'none';
+            if (match) visible++;
+         });
+         document.getElementById('noResults').style.display = visible ? 'none' : '';
+      }
+
+      function resetCameraUI() {
+         isSnapped = false;
+         const cam = document.getElementById('camera');
+         const pic = document.getElementById('picture');
+         const btn = document.getElementById('snapbtn');
+         pic.innerHTML = '';
+         pic.style.display = 'none';
+         cam.style.display = 'block';
+         btn.innerHTML = '<b>SNAP</b>';
+         btn.className = 'df-btn df-btn-primary';
+      }
+
+      function toggleSnap() {
+         if (!isSnapped) {
+            Webcam.snap(function(data_uri) {
+               const pic = document.getElementById('picture');
+               pic.innerHTML = '<img id="imgprev" src="' + data_uri + '" alt="Captured Photo" />';
+               document.getElementById('camera').style.display = 'none';
+               pic.style.display = 'block';
+               const btn = document.getElementById('snapbtn');
+               btn.innerHTML = '<b>RETAKE</b>';
+               btn.className = 'df-btn df-btn-warn';
+               isSnapped = true;
+            });
+         } else {
+            resetCameraUI();
+         }
+      }
+
+      function openadd() {
+         try { Webcam.reset(); } catch (e) {}
+         document.getElementById('addform').reset();
+         resetCameraUI();
+         document.getElementById('addmodal').style.display = 'block';
+         Webcam.attach('#camera');
+      }
+
+      function clearAdd() {
+         document.getElementById('addform').reset();
+      }
+
+      function closeadd() {
+         try { Webcam.reset(); } catch (e) {}
+         document.getElementById('addform').reset();
+         resetCameraUI();
+         document.getElementById('addmodal').style.display = 'none';
+      }
+
+      function submitAdd(e) {
+         e.preventDefault();
+         const form = document.getElementById('addform');
+         if (!form.reportValidity()) return;
+         const imgprev = document.getElementById('imgprev');
+         if (!imgprev) { alert('PLEASE SNAP A PHOTO FIRST !'); return; }
+
+         const url = '/addattendee?idno=' + encodeURIComponent(document.getElementById('aidno').value.trim())
+            + '&lastname=' + encodeURIComponent(document.getElementById('alastname').value.trim())
+            + '&firstname=' + encodeURIComponent(document.getElementById('afirstname').value.trim())
+            + '&contact_no=' + encodeURIComponent(document.getElementById('acontact').value.trim())
+            + '&age=' + encodeURIComponent(document.getElementById('aage').value)
+            + '&role=' + encodeURIComponent(document.getElementById('arole').value);
+
+         Webcam.upload(imgprev.src, url, function(code, text) {
+            if (code === 200) {
+               try { Webcam.reset(); } catch (err) {}
+               window.location.href = '/main';
+            } else if (code === 401) {
+               window.location.href = '/';
+            } else {
+               alert(text || 'ADD FAILED');
+            }
+         });
+      }
+
+      function openedit(btn) {
+         try { Webcam.reset(); } catch (e) {}
+         editWebcamAttached = false;
+         editHasNewSnap = false;
+
+         const idno = btn.dataset.idno;
+         document.getElementById('eid').value = btn.dataset.id;
+         document.getElementById('eidno').value = idno;
+         document.getElementById('elastname').value = btn.dataset.lastname;
+         document.getElementById('efirstname').value = btn.dataset.firstname;
+         document.getElementById('econtact').value = btn.dataset.contact;
+         document.getElementById('eage').value = btn.dataset.age;
+         document.getElementById('erole').value = btn.dataset.role;
+
+         const qrContainer = document.getElementById('qrcode');
+         qrContainer.innerHTML = '';
+         new QRCode(qrContainer, idno);
+
+         const cam = document.getElementById('ecamera');
+         const pic = document.getElementById('epicture');
+         const snapBtn = document.getElementById('esnapbtn');
+         document.getElementById('editmodal').style.display = 'block';
+
+         if (btn.dataset.image) {
+            pic.innerHTML = '<img src="/static/' + encodeURIComponent(btn.dataset.image) + '?t=' + Date.now() + '" alt="Current Photo" />';
+            cam.style.display = 'none';
+            pic.style.display = 'block';
+            snapBtn.innerHTML = '<b>CHANGE PHOTO</b>';
+            snapBtn.className = 'df-btn df-btn-warn';
+            editCamActive = false;
+         } else {
+            pic.innerHTML = '';
+            pic.style.display = 'none';
+            cam.style.display = 'block';
+            snapBtn.innerHTML = '<b>SNAP</b>';
+            snapBtn.className = 'df-btn df-btn-primary';
+            editCamActive = true;
+            Webcam.attach('#ecamera');
+            editWebcamAttached = true;
+         }
+      }
+
+      function toggleEditSnap() {
+         const cam = document.getElementById('ecamera');
+         const pic = document.getElementById('epicture');
+         const snapBtn = document.getElementById('esnapbtn');
+
+         if (!editCamActive) {
+            pic.innerHTML = '';
+            pic.style.display = 'none';
+            cam.style.display = 'block';
+            if (!editWebcamAttached) {
+               Webcam.attach('#ecamera');
+               editWebcamAttached = true;
+            }
+            snapBtn.innerHTML = '<b>SNAP</b>';
+            snapBtn.className = 'df-btn df-btn-primary';
+            editCamActive = true;
+            editHasNewSnap = false;
+         } else {
+            Webcam.snap(function(data_uri) {
+               pic.innerHTML = '<img id="eimgprev" src="' + data_uri + '" alt="Captured Photo" />';
+               cam.style.display = 'none';
+               pic.style.display = 'block';
+               snapBtn.innerHTML = '<b>RETAKE</b>';
+               snapBtn.className = 'df-btn df-btn-warn';
+               editCamActive = false;
+               editHasNewSnap = true;
+            });
+         }
+      }
+
+      function downloadQR() {
+         const container = document.getElementById('qrcode');
+         const img = container.querySelector('img') || container.querySelector('canvas');
+         if (!img) return;
+         const link = document.createElement('a');
+         link.href = img.src || img.toDataURL('image/png');
+         link.download = 'devfest-' + document.getElementById('eidno').value + '.png';
+         link.click();
+      }
+
+      function closeedit() {
+         try { Webcam.reset(); } catch (e) {}
+         editWebcamAttached = false;
+         editCamActive = false;
+         editHasNewSnap = false;
+         document.getElementById('editform').reset();
+         document.getElementById('epicture').innerHTML = '';
+         document.getElementById('qrcode').innerHTML = '';
+         document.getElementById('editmodal').style.display = 'none';
+      }
+
+      async function submitEdit(e) {
+         e.preventDefault();
+         const form = document.getElementById('editform');
+         if (!form.reportValidity()) return;
+
+         const sid = document.getElementById('eid').value;
+         const idno = document.getElementById('eidno').value.trim();
+         const lastname = document.getElementById('elastname').value.trim();
+         const firstname = document.getElementById('efirstname').value.trim();
+         const contact = document.getElementById('econtact').value.trim();
+         const age = document.getElementById('eage').value;
+         const role = document.getElementById('erole').value;
+
+         if (editHasNewSnap) {
+            const url = '/updateattendee?id=' + encodeURIComponent(sid)
+               + '&idno=' + encodeURIComponent(idno)
+               + '&lastname=' + encodeURIComponent(lastname)
+               + '&firstname=' + encodeURIComponent(firstname)
+               + '&contact_no=' + encodeURIComponent(contact)
+               + '&age=' + encodeURIComponent(age)
+               + '&role=' + encodeURIComponent(role);
+            Webcam.upload(document.getElementById('eimgprev').src, url, function(code, text) {
+               if (code === 200) {
+                  try { Webcam.reset(); } catch (err) {}
+                  window.location.href = '/main';
+               } else if (code === 401) {
+                  window.location.href = '/';
+               } else {
+                  alert(text || 'UPDATE FAILED');
+               }
+            });
+         } else {
+            const resp = await fetch('/updateattendee', { method: 'POST', body: new FormData(form) });
+            const text = await resp.text();
+            if (resp.status === 200) {
+               try { Webcam.reset(); } catch (err) {}
+               window.location.href = '/main';
+            } else if (resp.status === 401) {
+               window.location.href = '/';
+            } else {
+               alert(text || 'UPDATE FAILED');
+            }
+         }
+      }
+
+      document.addEventListener('keydown', function(e) {
+         if (e.key !== 'Escape') return;
+         if (document.getElementById('addmodal').style.display === 'block') closeadd();
+         if (document.getElementById('editmodal').style.display === 'block') closeedit();
+      });
+   </script>
+{% endblock %}
