@@ -9,7 +9,9 @@
    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
    <link rel="stylesheet" href="{{ url_for('static', filename='css/w3.css') }}">
    <link rel="stylesheet" href="{{ url_for('static', filename='css/devfest.css') }}">
-   {% block head %}{% endblock %}
+   {% block head %}
+         <!-- Styles -->
+   {% endblock %}
 </head>
 <body>
    <nav class="df-nav">
@@ -29,6 +31,7 @@
       </div>
    </nav>
 
+   <!-- Flash notification banners -->
    {% with messages = get_flashed_messages() %}
       {% if messages %}
          {% for message in messages %}
@@ -41,7 +44,9 @@
 
    <main class="w3-container w3-padding-16">
       <div class="df-wrap">
-         {% block content %}{% endblock %}
+         {% block content %}
+            <!-- Main page content -->
+         {% endblock %}
       </div>
    </main>
 

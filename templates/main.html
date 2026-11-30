@@ -10,13 +10,27 @@
 {% block content %}
    <h1 class="df-braces">Attendee Dashboard</h1>
 
+   <!-- totals by role -->
    <section class="df-grid stats">
-      <div class="df-card stat"><span class="label">TOTAL REGISTERED</span><div class="num mono">{{ counts.total }}</div></div>
-      <div class="df-card stat stat-accent-red"><span class="label">SPEAKERS</span><div class="num mono">{{ counts.speaker }}</div></div>
-      <div class="df-card stat stat-accent-green"><span class="label">VOLUNTEERS</span><div class="num mono">{{ counts.volunteer }}</div></div>
-      <div class="df-card stat stat-accent-blue"><span class="label">PARTICIPANTS</span><div class="num mono">{{ counts.participant }}</div></div>
+      <div class="df-card stat">
+         <span class="label">TOTAL REGISTERED</span>
+         <div class="num mono">{{ counts.total }}</div>
+      </div>
+      <div class="df-card stat stat-accent-red">
+         <span class="label">SPEAKERS</span>
+         <div class="num mono">{{ counts.speaker }}</div>
+      </div>
+      <div class="df-card stat stat-accent-green">
+         <span class="label">VOLUNTEERS</span>
+         <div class="num mono">{{ counts.volunteer }}</div>
+      </div>
+      <div class="df-card stat stat-accent-blue">
+         <span class="label">PARTICIPANTS</span>
+         <div class="num mono">{{ counts.participant }}</div>
+      </div>
    </section>
 
+   <!-- role filter tabs, sort dropdown, search and add button -->
    <div class="controls">
       <div class="tabs">
          {% for value, label in [('all','ALL'), ('speaker','SPEAKER'), ('volunteer','VOLUNTEER'), ('participant','PARTICIPANT')] %}
@@ -25,17 +39,29 @@
       </div>
       <label class="label" for="sortSelect">SORT BY</label>
       <select id="sortSelect" onchange="location.href='/main?role={{ role_filter }}&sort=' + this.value;">
-         <option value="role_priority" {% if sort_key == 'role_priority' %}selected{% endif %}>Role: Speaker &rarr; Volunteer &rarr; Participant</option>
-         <option value="role_reverse" {% if sort_key == 'role_reverse' %}selected{% endif %}>Role: Participant &rarr; Volunteer &rarr; Speaker</option>
-         <option value="id_desc" {% if sort_key == 'id_desc' %}selected{% endif %}>Registration Order: Newest First</option>
-         <option value="lastname_asc" {% if sort_key == 'lastname_asc' %}selected{% endif %}>Last Name: A &rarr; Z</option>
-         <option value="age_asc" {% if sort_key == 'age_asc' %}selected{% endif %}>Age: Youngest &rarr; Oldest</option>
-         <option value="age_desc" {% if sort_key == 'age_desc' %}selected{% endif %}>Age: Oldest &rarr; Youngest</option>
+         <option value="role_priority" {% if sort_key == 'role_priority' %}selected{% endif %}>
+            Role: Speaker &rarr; Volunteer &rarr; Participant</option>
+         <option value="role_reverse" {% if sort_key == 'role_reverse' %}selected{% endif %}>
+            Role: Participant &rarr; Volunteer &rarr; Speaker
+         </option>
+         <option value="id_desc" {% if sort_key == 'id_desc' %}selected{% endif %}>
+            Registration Order: Newest First
+         </option>
+         <option value="lastname_asc" {% if sort_key == 'lastname_asc' %}selected{% endif %}>
+            Last Name: A &rarr; Z
+         </option>
+         <option value="age_asc" {% if sort_key == 'age_asc' %}selected{% endif %}>
+            Age: Youngest &rarr; Oldest
+         </option>
+         <option value="age_desc" {% if sort_key == 'age_desc' %}selected{% endif %}>
+            Age: Oldest &rarr; Youngest
+         </option>
       </select>
       <input type="search" id="searchInput" placeholder="SEARCH ID / NAME / CONTACT" aria-label="Search attendees" oninput="filterTable()">
       <button type="button" id="addbtn" onclick="openadd()" class="df-btn df-btn-primary">+ ADD ATTENDEE</button>
    </div>
 
+   <!-- Attendee table  -->
    <section class="df-card table-card">
       <table class="attendee-table">
          <thead>
@@ -58,7 +84,9 @@
                   <td class="desktop-only mono">{{ a['id'] }}</td>
                   <td>
                      {% if a['image'] %}
-                        <span class="avatar"><img src="{{ url_for('static', filename=a['image']) }}" alt="{{ a['firstname'] }} {{ a['lastname'] }}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><span class="avatar" style="display:none">{{ initials }}</span></span>
+                        <span class="avatar"><img src="{{ url_for('static', filename=a['image']) }}" alt="{{ a['firstname'] }} {{ a['lastname'] }}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';">
+                           <span class="avatar" style="display:none">{{ initials }}</span>
+                        </span>
                      {% else %}
                         <span class="avatar">{{ initials }}</span>
                      {% endif %}
@@ -79,6 +107,7 @@
                         data-lastname="{{ a['lastname'] }}" data-firstname="{{ a['firstname'] }}"
                         data-contact="{{ a['contact_no'] }}" data-age="{{ a['age'] }}"
                         data-role="{{ a['role'] }}" data-image="{{ a['image'] or '' }}">EDIT / QR PASS</button>
+                        
                      <form action="{{ url_for('deleteattendee') }}" method="post" style="display:inline" onsubmit="return confirm('DELETE THIS ATTENDEE?');">
                         <input type="hidden" name="id" value="{{ a['id'] }}">
                         <button type="submit" class="df-btn df-btn-sm df-btn-danger">DELETE</button>
@@ -93,7 +122,8 @@
          </tbody>
       </table>
    </section>
-
+   
+<!-- Add Attendee Modal -->
    <div id="addmodal" class="w3-modal">
       <div class="w3-modal-content df-card modal-card">
          <span onclick="closeadd()" class="w3-button w3-display-topright" aria-label="Close">&times;</span>
@@ -103,7 +133,9 @@
                <div>
                   <div id="camera" class="cam-box"></div>
                   <div id="picture" class="cam-box" style="display:none"></div>
-                  <p><button type="button" id="snapbtn" onclick="toggleSnap()" class="df-btn df-btn-primary"><b>SNAP</b></button></p>
+                  <p>
+                     <button type="button" id="snapbtn" onclick="toggleSnap()" class="df-btn df-btn-primary"><b>SNAP</b></button>
+                  </p>
                </div>
                <div>
                   <p><label class="label" for="aidno">IDNO</label><input type="text" id="aidno" name="idno" required inputmode="numeric" maxlength="10" pattern="[0-9]{1,10}" title="Numbers only (max 10 digits)"></p>
@@ -127,6 +159,7 @@
       </div>
    </div>
 
+<!-- Edit Attendee / QR Modal -->
    <div id="editmodal" class="w3-modal">
       <div class="w3-modal-content df-card modal-card">
          <span onclick="closeedit()" class="w3-button w3-display-topright" aria-label="Close">&times;</span>
@@ -173,15 +206,17 @@
       let editWebcamAttached = false;
       let editHasNewSnap = false;
 
+      // Webcam configuration: 4:3 PNG capture, mirrored
       Webcam.set({
          width: 320,
          height: 240,
          dest_width: 320,
          dest_height: 240,
          image_format: 'png',
-         flip_horiz: true
+         fps: 30,
       });
 
+      // Live table search: hide non-matching rows
       function filterTable() {
          const query = document.getElementById('searchInput').value.trim().toLowerCase();
          let visible = 0;
@@ -193,6 +228,7 @@
          document.getElementById('noResults').style.display = visible ? 'none' : '';
       }
 
+      // Add modal: reset camera/preview UI to SNAP state
       function resetCameraUI() {
          isSnapped = false;
          const cam = document.getElementById('camera');
@@ -205,6 +241,7 @@
          btn.className = 'df-btn df-btn-primary';
       }
 
+      // Add modal: SNAP <-> RETAKE photo toggle
       function toggleSnap() {
          if (!isSnapped) {
             Webcam.snap(function(data_uri) {
@@ -222,6 +259,7 @@
          }
       }
 
+      // Add modal: open, attach camera and reset form
       function openadd() {
          try { Webcam.reset(); } catch (e) {}
          document.getElementById('addform').reset();
@@ -230,10 +268,12 @@
          Webcam.attach('#camera');
       }
 
+      // Add modal: clear the form without closing
       function clearAdd() {
          document.getElementById('addform').reset();
       }
 
+      // Add modal: close, stop camera and reset form
       function closeadd() {
          try { Webcam.reset(); } catch (e) {}
          document.getElementById('addform').reset();
@@ -241,6 +281,7 @@
          document.getElementById('addmodal').style.display = 'none';
       }
 
+      // Add modal: validate, upload webcam image to /addattendee
       function submitAdd(e) {
          e.preventDefault();
          const form = document.getElementById('addform');
@@ -267,6 +308,7 @@
          });
       }
 
+      // Edit modal: populate fields, generate QR and show current photo
       function openedit(btn) {
          try { Webcam.reset(); } catch (e) {}
          editWebcamAttached = false;
@@ -309,6 +351,7 @@
          }
       }
 
+      // Edit modal: CHANGE PHOTO -> SNAP -> RETAKE state machine
       function toggleEditSnap() {
          const cam = document.getElementById('ecamera');
          const pic = document.getElementById('epicture');
@@ -339,6 +382,7 @@
          }
       }
 
+      // Edit modal: download the attendee QR pass
       function downloadQR() {
          const container = document.getElementById('qrcode');
          const img = container.querySelector('img') || container.querySelector('canvas');
@@ -349,6 +393,7 @@
          link.click();
       }
 
+      // Edit modal: close, stop camera and clear QR preview
       function closeedit() {
          try { Webcam.reset(); } catch (e) {}
          editWebcamAttached = false;
@@ -360,6 +405,7 @@
          document.getElementById('editmodal').style.display = 'none';
       }
 
+      // Edit modal: update with uploaded photo or plain form data
       async function submitEdit(e) {
          e.preventDefault();
          const form = document.getElementById('editform');
@@ -405,6 +451,7 @@
          }
       }
 
+      // Keyboard shortcut: Escape closes whichever modal is open
       document.addEventListener('keydown', function(e) {
          if (e.key !== 'Escape') return;
          if (document.getElementById('addmodal').style.display === 'block') closeadd();

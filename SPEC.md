@@ -224,7 +224,7 @@ Every `role` value renders as a distinct high-contrast pill badge across `main.h
    - **Mobile Columns (`<= 720px`):** `Photo`, `Attendee` (`ID No.` + `Lastname, Firstname` + `Contact • Age`), `Role`, `Actions`.
 4. **Add Attendee Modal (`#addmodal`) & Edit/QR Pass Modal (`#editmodal`):**
    - **Webcam Lifecycle:** Attaches `Webcam.attach('#camera')` only when opened and always calls `Webcam.reset()` on `closeadd()` / `closeedit()` so the camera LED turns off cleanly.
-   - **Webcam Config:** `width: 320, height: 240, dest_width: 320, dest_height: 240, image_format: 'png', flip_horiz: true`.
+   - **Webcam Config:** `width: 320, height: 240, dest_width: 320, dest_height: 240, image_format: 'png'`.
    - **Snap State Machine:**
      - Add Modal: `SNAP` (blue) $\leftrightarrow$ `RETAKE` (yellow `#FBBC04`).
      - Edit Modal: Displays existing photo first with `CHANGE PHOTO` (yellow) $\rightarrow$ live camera `SNAP` (blue) $\rightarrow$ `RETAKE` (yellow).

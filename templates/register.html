@@ -8,37 +8,75 @@
 {% block content %}
    <h1 class="df-braces">Kiosk Registration</h1>
    <div class="kiosk-grid">
+      <!-- Left card: webcam feed and attendee details form -->
       <section class="df-card">
          <h2>ATTENDEE DETAILS</h2>
          <div id="camera" class="cam-box camera-pass"></div>
          <form id="regform" onsubmit="return false;">
-            <p><label class="label" for="idno">IDNO</label><input type="text" id="idno" name="idno" required inputmode="numeric" maxlength="10" pattern="[0-9]{1,10}" title="Numbers only (max 10 digits)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);"></p>
-            <p><label class="label" for="lastname">LASTNAME</label><input type="text" id="lastname" name="lastname" required maxlength="50"></p>
-            <p><label class="label" for="firstname">FIRSTNAME</label><input type="text" id="firstname" name="firstname" required maxlength="50"></p>
-            <p><label class="label" for="contact">CONTACT NO.</label><input type="text" id="contact" name="contact_no" required maxlength="20" pattern="\+?[0-9]{7,15}" title="7-15 digits, optional leading +"></p>
-            <p><label class="label" for="age">AGE</label><input type="number" id="age" name="age" required min="10" max="100"></p>
-            <p><label class="label" for="role">ROLE</label><select id="role" name="role" required>
-               <option value="" disabled selected>SELECT ROLE</option>
-               <option value="speaker">SPEAKER</option>
-               <option value="volunteer">VOLUNTEER</option>
-               <option value="participant">PARTICIPANT</option>
-            </select></p>
+            <p>
+               <label class="label" for="idno">IDNO</label>
+               <input type="text" id="idno" name="idno" required inputmode="numeric" maxlength="10" pattern="[0-9]{1,10}" title="Numbers only (max 10 digits)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);">
+            </p>
+            <p>
+               <label class="label" for="lastname">LASTNAME</label>
+               <input type="text" id="lastname" name="lastname" required maxlength="50">
+            </p>
+            <p>
+               <label class="label" for="firstname">FIRSTNAME</label>
+               <input type="text" id="firstname" name="firstname" required maxlength="50">
+            </p>
+            <p>
+               <label class="label" for="contact">CONTACT NO.</label>
+               <input type="text" id="contact" name="contact_no" required maxlength="20" pattern="\+?[0-9]{7,15}" title="7-15 digits, optional leading +">
+            </p>
+            <p>
+               <label class="label" for="age">AGE</label>
+               <input type="number" id="age" name="age" required min="10" max="100">
+            </p>
+            <p>
+               <label class="label" for="role">ROLE</label>
+               <select id="role" name="role" required>
+                  <option value="" disabled selected>SELECT ROLE</option>
+                  <option value="speaker">SPEAKER</option>
+                  <option value="volunteer">VOLUNTEER</option>
+                  <option value="participant">PARTICIPANT</option>
+               </select>
+            </p>
             <p><button type="button" onclick="snap()" class="df-btn df-btn-primary">SNAP PHOTO</button></p>
          </form>
       </section>
 
+<!-- Right card: sky-blue pass preview with photo and live summary -->
       <section class="df-sky pixels">
          <h2>PASS PREVIEW</h2>
          <div id="picture" class="cam-box camera-pass">
             <span class="label">NO PHOTO SNAPPED</span>
          </div>
          <table class="summary-table">
-            <tr><td class="label">IDNO</td><td class="mono" id="myidno"></td></tr>
-            <tr><td class="label">LASTNAME</td><td id="mylastname"></td></tr>
-            <tr><td class="label">FIRSTNAME</td><td id="myfirstname"></td></tr>
-            <tr><td class="label">CONTACT NO.</td><td class="mono" id="mycontact"></td></tr>
-            <tr><td class="label">AGE</td><td class="mono" id="myage"></td></tr>
-            <tr><td class="label">ROLE</td><td id="myrole"></td></tr>
+            <tr>
+               <td class="label">IDNO</td>
+               <td class="mono" id="myidno"></td>
+            </tr>
+            <tr>
+               <td class="label">LASTNAME</td>
+               <td id="mylastname"></td>
+            </tr>
+            <tr>
+               <td class="label">FIRSTNAME</td>
+               <td id="myfirstname"></td>
+            </tr>
+            <tr>
+               <td class="label">CONTACT NO.</td>
+               <td class="mono" id="mycontact"></td>
+            </tr>
+            <tr>
+               <td class="label">AGE</td>
+               <td class="mono" id="myage"></td>
+            </tr>
+            <tr>
+               <td class="label">ROLE</td>
+               <td id="myrole"></td>
+            </tr>
          </table>
          <p><button type="button" onclick="save()" class="df-btn df-btn-primary">CONFIRM &amp; SAVE</button></p>
       </section>
@@ -46,16 +84,18 @@
 
    <script src="{{ url_for('static', filename='js/webcam.min.js') }}"></script>
    <script>
+      // Webcam configuration: 4:3 PNG capture, mirrored
       Webcam.set({
          width: 320,
          height: 240,
          dest_width: 320,
          dest_height: 240,
          image_format: 'png',
-         flip_horiz: true
+         fps: 30,
       });
       Webcam.attach('#camera');
 
+      // Snap photo and fill the live pass preview
       function snap() {
          const form = document.getElementById('regform');
          if (!form.reportValidity()) return;
@@ -70,6 +110,7 @@
          });
       }
 
+      // Confirm: validate and upload webcam image to /save
       function save() {
          const form = document.getElementById('regform');
          if (!form.reportValidity()) return;
@@ -95,6 +136,7 @@
          });
       }
 
+      // Release the camera when leaving the kiosk page
       window.addEventListener('beforeunload', function() {
          try { Webcam.reset(); } catch (e) {}
       });
