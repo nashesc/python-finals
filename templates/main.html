@@ -150,15 +150,15 @@
                </div>
                <div class="modal-fields">
                   <label class="label" for="aidno">IDNO</label>
-                  <input type="text" id="aidno" name="idno" required inputmode="numeric" maxlength="10" pattern="[0-9]{1,10}" title="Numbers only (max 10 digits)" placeholder="e.g. 1001">
+                  <input type="text" id="aidno" name="idno" required inputmode="numeric" autocomplete="off" maxlength="10" pattern="[0-9]{1,10}" data-digits="10" title="Numbers only (max 10 digits)" placeholder="e.g. 1001">
                   <label class="label" for="alastname">LASTNAME</label>
                   <input type="text" id="alastname" name="lastname" required maxlength="50">
                   <label class="label" for="afirstname">FIRSTNAME</label>
                   <input type="text" id="afirstname" name="firstname" required maxlength="50">
                   <label class="label" for="acontact">CONTACT NO.</label>
-                  <input type="text" id="acontact" name="contact_no" required maxlength="20" pattern="\+?[0-9]{7,15}" title="7-15 digits, optional leading +" placeholder="09171234567">
+                  <input type="text" id="acontact" name="contact_no" required maxlength="16" pattern="\+?[0-9]{7,15}" data-phone autocomplete="tel" title="7-15 digits, optional leading +" placeholder="09171234567">
                   <label class="label" for="aage">AGE</label>
-                  <input type="number" id="aage" name="age" required min="10" max="100">
+                  <input type="text" id="aage" name="age" required inputmode="numeric" maxlength="3" pattern="[0-9]{1,3}" data-digits="3" data-age title="Whole number from 10 to 100">
                   <label class="label" for="arole">ROLE</label>
                   <select id="arole" name="role" required>
                      <option value="" disabled selected>SELECT ROLE</option>
@@ -196,15 +196,15 @@
                </div>
                <div class="modal-fields">
                   <label class="label" for="eidno">IDNO</label>
-                  <input type="text" id="eidno" name="idno" required inputmode="numeric" maxlength="10" pattern="[0-9]{1,10}">
+                  <input type="text" id="eidno" name="idno" required inputmode="numeric" autocomplete="off" maxlength="10" pattern="[0-9]{1,10}" data-digits="10">
                   <label class="label" for="elastname">LASTNAME</label>
                   <input type="text" id="elastname" name="lastname" required maxlength="50">
                   <label class="label" for="efirstname">FIRSTNAME</label>
                   <input type="text" id="efirstname" name="firstname" required maxlength="50">
                   <label class="label" for="econtact">CONTACT NO.</label>
-                  <input type="text" id="econtact" name="contact_no" required maxlength="20" pattern="\+?[0-9]{7,15}">
+                  <input type="text" id="econtact" name="contact_no" required maxlength="16" pattern="\+?[0-9]{7,15}" data-phone autocomplete="tel">
                   <label class="label" for="eage">AGE</label>
-                  <input type="number" id="eage" name="age" required min="10" max="100">
+                  <input type="text" id="eage" name="age" required inputmode="numeric" maxlength="3" pattern="[0-9]{1,3}" data-digits="3" data-age>
                   <label class="label" for="erole">ROLE</label>
                   <select id="erole" name="role" required>
                      <option value="speaker">SPEAKER</option>

@@ -45,6 +45,16 @@
       {% endif %}
    {% endwith %}
 
+   <script>
+      // Auto-dismiss flash banners after 3 seconds
+      setTimeout(function () {
+         document.querySelectorAll('.df-flash').forEach(function (flash) {
+            flash.classList.add('df-flash-hide');
+            setTimeout(function () { flash.remove(); }, 400);
+         });
+      }, 3000);
+   </script>
+
    <main class="w3-container w3-padding-16">
       <div class="df-wrap">
          {% block content %}
@@ -53,6 +63,7 @@
       </div>
    </main>
 
+   <script src="{{ url_for('static', filename='js/input-rules.js') }}"></script>
    <footer>Copyright &copy; GDG Cebu &middot; DevFest Cebu 2026</footer>
 </body>
 </html>

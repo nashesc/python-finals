@@ -1,4 +1,4 @@
-/* DevFest Cebu 2026 - GDG Cebu theme */
+﻿/* DevFest Cebu 2026 - GDG Cebu theme */
 :root {
     --bg-obsidian: #08090C;
     --surface-card: #F1F3F4;
@@ -158,8 +158,12 @@ a { color: var(--braces); }
 
 /* Flash banners */
 .df-flash {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
     display: block;
-    margin: 12px auto;
     max-width: 700px;
     text-align: center;
     border: 1.5px solid var(--line);
@@ -170,8 +174,13 @@ a { color: var(--braces); }
     letter-spacing: 0.05em;
     background: var(--surface-sky);
     color: var(--ink);
+    transition: opacity 0.4s ease, transform 0.4s ease;
 }
 .df-flash-warn { background: var(--gdg-yellow); }
+.df-flash-hide {
+    opacity: 0;
+    transform: translateY(-6px);
+}
 
 /* Login */
 .login-shell {
@@ -407,3 +416,4 @@ footer { color: #94A3B8; text-align: center; margin: 24px 0; font-size: 0.78rem;
 @media (prefers-reduced-motion: reduce) {
     * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
