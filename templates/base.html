@@ -22,12 +22,15 @@
          <span class="year-pill">CEBU 2026</span>
       </div>
       <div class="df-menu">
-         {% block menu %}
-            <a href="{{ url_for('main') }}" class="df-btn df-btn-sm">DASHBOARD</a>
-            <a href="{{ url_for('register') }}" class="df-btn df-btn-sm">KIOSK REGISTER</a>
-            <a href="{{ url_for('checker') }}" class="df-btn df-btn-sm">QR CHECKER</a>
-            <a href="{{ url_for('logout') }}" class="df-btn df-btn-sm">LOGOUT</a>
-         {% endblock %}
+         {% if session.get('email') %}
+            {% block menu %}
+               <a href="{{ url_for('main') }}" class="df-btn df-btn-sm">DASHBOARD</a>
+               <a href="{{ url_for('register') }}" class="df-btn df-btn-sm">KIOSK REGISTER</a>
+               <a href="{{ url_for('checker') }}" class="df-btn df-btn-sm">QR CHECKER</a>
+               <span class="df-user mono" title="{{ session['email'] }}">{{ session['email'] }}</span>
+               <a href="{{ url_for('logout') }}" class="df-btn df-btn-sm df-btn-ghost">LOGOUT</a>
+            {% endblock %}
+         {% endif %}
       </div>
    </nav>
 

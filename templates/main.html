@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block head %}
    <style>
-      .w3-modal { z-index: 40; }
+      .w3-modal { z-index: 40; padding-top: 0; }
       .w3-modal-content { box-shadow: 0 24px 60px rgba(0,0,0,0.55); }
       .avatar img { width: 100%; height: 100%; object-fit: cover; }
    </style>
@@ -30,35 +30,46 @@
       </div>
    </section>
 
-   <!-- role filter tabs, sort dropdown, search and add button -->
-   <div class="controls">
-      <div class="tabs">
-         {% for value, label in [('all','ALL'), ('speaker','SPEAKER'), ('volunteer','VOLUNTEER'), ('participant','PARTICIPANT')] %}
-            <a href="{{ url_for('main', role=value, sort=sort_key) }}" class="df-btn df-btn-sm {% if role_filter == value %}tab-active{% endif %}">{{ label }}</a>
-         {% endfor %}
+   <!-- Toolbar: role filters, sort, search and add button -->
+   <div class="toolbar" role="toolbar" aria-label="Attendee table controls">
+      <div class="toolbar-group">
+         <span class="label toolbar-label">FILTER ROLE</span>
+         <div class="tabs" role="group" aria-label="Filter by role">
+            {% for value, label in [('all','ALL'), ('speaker','SPEAKER'), ('volunteer','VOLUNTEER'), ('participant','PARTICIPANT')] %}
+               <a href="{{ url_for('main', role=value, sort=sort_key) }}" class="df-btn df-btn-sm {% if role_filter == value %}tab-active{% endif %}" {% if role_filter == value %}aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+         </div>
       </div>
-      <label class="label" for="sortSelect">SORT BY</label>
-      <select id="sortSelect" onchange="location.href='/main?role={{ role_filter }}&sort=' + this.value;">
-         <option value="role_priority" {% if sort_key == 'role_priority' %}selected{% endif %}>
-            Role: Speaker &rarr; Volunteer &rarr; Participant</option>
-         <option value="role_reverse" {% if sort_key == 'role_reverse' %}selected{% endif %}>
-            Role: Participant &rarr; Volunteer &rarr; Speaker
-         </option>
-         <option value="id_desc" {% if sort_key == 'id_desc' %}selected{% endif %}>
-            Registration Order: Newest First
-         </option>
-         <option value="lastname_asc" {% if sort_key == 'lastname_asc' %}selected{% endif %}>
-            Last Name: A &rarr; Z
-         </option>
-         <option value="age_asc" {% if sort_key == 'age_asc' %}selected{% endif %}>
-            Age: Youngest &rarr; Oldest
-         </option>
-         <option value="age_desc" {% if sort_key == 'age_desc' %}selected{% endif %}>
-            Age: Oldest &rarr; Youngest
-         </option>
-      </select>
-      <input type="search" id="searchInput" placeholder="SEARCH ID / NAME / CONTACT" aria-label="Search attendees" oninput="filterTable()">
-      <button type="button" id="addbtn" onclick="openadd()" class="df-btn df-btn-primary">+ ADD ATTENDEE</button>
+
+      <div class="toolbar-divider" aria-hidden="true"></div>
+
+      <div class="toolbar-group toolbar-sort">
+         <label class="label toolbar-label" for="sortSelect">SORT</label>
+         <select id="sortSelect" onchange="location.href='/main?role={{ role_filter }}&sort=' + this.value;">
+            <option value="role_priority" {% if sort_key == 'role_priority' %}selected{% endif %}>
+               Role: Speaker &rarr; Volunteer &rarr; Participant</option>
+            <option value="role_reverse" {% if sort_key == 'role_reverse' %}selected{% endif %}>
+               Role: Participant &rarr; Volunteer &rarr; Speaker
+            </option>
+            <option value="id_desc" {% if sort_key == 'id_desc' %}selected{% endif %}>
+               Registration Order: Newest First
+            </option>
+            <option value="lastname_asc" {% if sort_key == 'lastname_asc' %}selected{% endif %}>
+               Last Name: A &rarr; Z
+            </option>
+            <option value="age_asc" {% if sort_key == 'age_asc' %}selected{% endif %}>
+               Age: Youngest &rarr; Oldest
+            </option>
+            <option value="age_desc" {% if sort_key == 'age_desc' %}selected{% endif %}>
+               Age: Oldest &rarr; Youngest
+            </option>
+         </select>
+      </div>
+
+      <div class="toolbar-group toolbar-right">
+         <input type="search" id="searchInput" class="search-input" placeholder="SEARCH ATTENDEES" aria-label="Search attendees by ID, name or contact" oninput="filterTable()">
+         <button type="button" id="addbtn" onclick="openadd()" class="df-btn df-btn-primary">+ ADD ATTENDEE</button>
+      </div>
    </div>
 
    <!-- Attendee table  -->
@@ -102,16 +113,17 @@
                   </td>
                   <td><span class="role-pill role-{{ a['role'] }}">{{ a['role']|upper }}</span></td>
                   <td>
-                     <button type="button" class="df-btn df-btn-sm" onclick="openedit(this)"
-                        data-id="{{ a['id'] }}" data-idno="{{ a['idno'] }}"
-                        data-lastname="{{ a['lastname'] }}" data-firstname="{{ a['firstname'] }}"
-                        data-contact="{{ a['contact_no'] }}" data-age="{{ a['age'] }}"
-                        data-role="{{ a['role'] }}" data-image="{{ a['image'] or '' }}">EDIT / QR PASS</button>
-                        
-                     <form action="{{ url_for('deleteattendee') }}" method="post" style="display:inline" onsubmit="return confirm('DELETE THIS ATTENDEE?');">
-                        <input type="hidden" name="id" value="{{ a['id'] }}">
-                        <button type="submit" class="df-btn df-btn-sm df-btn-danger">DELETE</button>
-                     </form>
+                     <div class="row-actions">
+                        <button type="button" class="df-btn df-btn-sm" onclick="openedit(this)"
+                           data-id="{{ a['id'] }}" data-idno="{{ a['idno'] }}"
+                           data-lastname="{{ a['lastname'] }}" data-firstname="{{ a['firstname'] }}"
+                           data-contact="{{ a['contact_no'] }}" data-age="{{ a['age'] }}"
+                           data-role="{{ a['role'] }}" data-image="{{ a['image'] or '' }}">EDIT / QR PASS</button>
+                        <form action="{{ url_for('deleteattendee') }}" method="post" onsubmit="return confirm('DELETE THIS ATTENDEE?');">
+                           <input type="hidden" name="id" value="{{ a['id'] }}">
+                           <button type="submit" class="df-btn df-btn-sm df-btn-danger">DELETE</button>
+                        </form>
+                     </div>
                   </td>
                </tr>
             {% endfor %}
@@ -124,35 +136,40 @@
    </section>
    
 <!-- Add Attendee Modal -->
-   <div id="addmodal" class="w3-modal">
+   <div id="addmodal" class="w3-modal" role="dialog" aria-modal="true" aria-labelledby="addtitle">
       <div class="w3-modal-content df-card modal-card">
-         <span onclick="closeadd()" class="w3-button w3-display-topright" aria-label="Close">&times;</span>
-         <h2 class="df-braces">Add Attendee</h2>
+         <button type="button" onclick="closeadd()" class="modal-close" aria-label="Close">&times;</button>
+         <h2 class="df-braces modal-title" id="addtitle">Add Attendee</h2>
          <form id="addform" onsubmit="submitAdd(event)">
-            <div class="df-grid" style="grid-template-columns:320px 1fr">
-               <div>
+            <div class="modal-grid">
+               <div class="modal-media">
                   <div id="camera" class="cam-box"></div>
                   <div id="picture" class="cam-box" style="display:none"></div>
-                  <p>
-                     <button type="button" id="snapbtn" onclick="toggleSnap()" class="df-btn df-btn-primary"><b>SNAP</b></button>
-                  </p>
+                  <button type="button" id="snapbtn" onclick="toggleSnap()" class="df-btn df-btn-primary modal-wide-btn"><b>SNAP</b></button>
+                  <p class="modal-hint">Center the attendee in frame, then snap.</p>
                </div>
-               <div>
-                  <p><label class="label" for="aidno">IDNO</label><input type="text" id="aidno" name="idno" required inputmode="numeric" maxlength="10" pattern="[0-9]{1,10}" title="Numbers only (max 10 digits)"></p>
-                  <p><label class="label" for="alastname">LASTNAME</label><input type="text" id="alastname" name="lastname" required maxlength="50"></p>
-                  <p><label class="label" for="afirstname">FIRSTNAME</label><input type="text" id="afirstname" name="firstname" required maxlength="50"></p>
-                  <p><label class="label" for="acontact">CONTACT NO.</label><input type="text" id="acontact" name="contact_no" required maxlength="20" pattern="\+?[0-9]{7,15}" title="7-15 digits, optional leading +"></p>
-                  <p><label class="label" for="aage">AGE</label><input type="number" id="aage" name="age" required min="10" max="100"></p>
-                  <p><label class="label" for="arole">ROLE</label><select id="arole" name="role" required>
+               <div class="modal-fields">
+                  <label class="label" for="aidno">IDNO</label>
+                  <input type="text" id="aidno" name="idno" required inputmode="numeric" maxlength="10" pattern="[0-9]{1,10}" title="Numbers only (max 10 digits)" placeholder="e.g. 1001">
+                  <label class="label" for="alastname">LASTNAME</label>
+                  <input type="text" id="alastname" name="lastname" required maxlength="50">
+                  <label class="label" for="afirstname">FIRSTNAME</label>
+                  <input type="text" id="afirstname" name="firstname" required maxlength="50">
+                  <label class="label" for="acontact">CONTACT NO.</label>
+                  <input type="text" id="acontact" name="contact_no" required maxlength="20" pattern="\+?[0-9]{7,15}" title="7-15 digits, optional leading +" placeholder="09171234567">
+                  <label class="label" for="aage">AGE</label>
+                  <input type="number" id="aage" name="age" required min="10" max="100">
+                  <label class="label" for="arole">ROLE</label>
+                  <select id="arole" name="role" required>
                      <option value="" disabled selected>SELECT ROLE</option>
                      <option value="speaker">SPEAKER</option>
                      <option value="volunteer">VOLUNTEER</option>
                      <option value="participant">PARTICIPANT</option>
-                  </select></p>
-                  <p>
+                  </select>
+                  <div class="modal-actions">
                      <button type="submit" class="df-btn df-btn-primary">SAVE ATTENDEE</button>
                      <button type="button" onclick="clearAdd()" class="df-btn">CANCEL</button>
-                  </p>
+                  </div>
                </div>
             </div>
          </form>
@@ -160,38 +177,44 @@
    </div>
 
 <!-- Edit Attendee / QR Modal -->
-   <div id="editmodal" class="w3-modal">
+   <div id="editmodal" class="w3-modal" role="dialog" aria-modal="true" aria-labelledby="edittitle">
       <div class="w3-modal-content df-card modal-card">
-         <span onclick="closeedit()" class="w3-button w3-display-topright" aria-label="Close">&times;</span>
-         <h2 class="df-braces">Edit Attendee / QR Pass</h2>
+         <button type="button" onclick="closeedit()" class="modal-close" aria-label="Close">&times;</button>
+         <h2 class="df-braces modal-title" id="edittitle">Edit Attendee / QR Pass</h2>
          <form id="editform" onsubmit="submitEdit(event)">
             <input type="hidden" name="id" id="eid">
-            <div class="df-grid" style="grid-template-columns:320px 1fr">
-               <div>
+            <div class="modal-grid">
+               <div class="modal-media">
                   <div id="ecamera" class="cam-box"></div>
                   <div id="epicture" class="cam-box" style="display:none"></div>
-                  <p><button type="button" id="esnapbtn" onclick="toggleEditSnap()" class="df-btn df-btn-warn"><b>CHANGE PHOTO</b></button></p>
+                  <button type="button" id="esnapbtn" onclick="toggleEditSnap()" class="df-btn df-btn-warn modal-wide-btn"><b>CHANGE PHOTO</b></button>
                   <div class="qr-badge" id="qrbadge">
-                     <p class="label">DEVFEST CEBU 2026 DIGITAL BADGE</p>
+                     <p class="label qr-badge-title">DEVFEST CEBU 2026 DIGITAL BADGE</p>
                      <div id="qrcode"></div>
-                     <button type="button" onclick="downloadQR()" class="df-btn df-btn-sm df-btn-primary">DOWNLOAD QR</button>
+                     <button type="button" onclick="downloadQR()" class="df-btn df-btn-sm df-btn-primary qr-download">DOWNLOAD QR</button>
                   </div>
                </div>
-               <div>
-                  <p><label class="label" for="eidno">IDNO</label><input type="text" id="eidno" name="idno" required inputmode="numeric" maxlength="10" pattern="[0-9]{1,10}"></p>
-                  <p><label class="label" for="elastname">LASTNAME</label><input type="text" id="elastname" name="lastname" required maxlength="50"></p>
-                  <p><label class="label" for="efirstname">FIRSTNAME</label><input type="text" id="efirstname" name="firstname" required maxlength="50"></p>
-                  <p><label class="label" for="econtact">CONTACT NO.</label><input type="text" id="econtact" name="contact_no" required maxlength="20" pattern="\+?[0-9]{7,15}"></p>
-                  <p><label class="label" for="eage">AGE</label><input type="number" id="eage" name="age" required min="10" max="100"></p>
-                  <p><label class="label" for="erole">ROLE</label><select id="erole" name="role" required>
+               <div class="modal-fields">
+                  <label class="label" for="eidno">IDNO</label>
+                  <input type="text" id="eidno" name="idno" required inputmode="numeric" maxlength="10" pattern="[0-9]{1,10}">
+                  <label class="label" for="elastname">LASTNAME</label>
+                  <input type="text" id="elastname" name="lastname" required maxlength="50">
+                  <label class="label" for="efirstname">FIRSTNAME</label>
+                  <input type="text" id="efirstname" name="firstname" required maxlength="50">
+                  <label class="label" for="econtact">CONTACT NO.</label>
+                  <input type="text" id="econtact" name="contact_no" required maxlength="20" pattern="\+?[0-9]{7,15}">
+                  <label class="label" for="eage">AGE</label>
+                  <input type="number" id="eage" name="age" required min="10" max="100">
+                  <label class="label" for="erole">ROLE</label>
+                  <select id="erole" name="role" required>
                      <option value="speaker">SPEAKER</option>
                      <option value="volunteer">VOLUNTEER</option>
                      <option value="participant">PARTICIPANT</option>
-                  </select></p>
-                  <p>
+                  </select>
+                  <div class="modal-actions">
                      <button type="submit" class="df-btn df-btn-primary">UPDATE ATTENDEE</button>
                      <button type="button" onclick="closeedit()" class="df-btn">CANCEL</button>
-                  </p>
+                  </div>
                </div>
             </div>
          </form>
@@ -333,11 +356,18 @@
          document.getElementById('editmodal').style.display = 'block';
 
          if (btn.dataset.image) {
-            pic.innerHTML = '<img src="/static/' + encodeURIComponent(btn.dataset.image) + '?t=' + Date.now() + '" alt="Current Photo" />';
+            const img = document.createElement('img');
+            img.src = '/static/' + encodeURIComponent(btn.dataset.image) + '?t=' + Date.now();
+            img.alt = 'Current Photo';
+            img.onerror = function() {
+               img.remove();
+               pic.insertAdjacentHTML('beforeend', '<span class="label">NO PHOTO ON FILE</span>');
+            };
+            pic.replaceChildren(img);
             cam.style.display = 'none';
             pic.style.display = 'block';
             snapBtn.innerHTML = '<b>CHANGE PHOTO</b>';
-            snapBtn.className = 'df-btn df-btn-warn';
+            snapBtn.className = 'df-btn df-btn-warn modal-wide-btn';
             editCamActive = false;
          } else {
             pic.innerHTML = '';

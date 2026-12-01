@@ -1,30 +1,45 @@
 {% extends 'base.html' %}
 
 {% block content %}
-   <div class="login-shell df-grid">
-      <section class="hero pixels df-card">
-         <h1 class="df-braces">DevFest</h1>
-         <p class="label">DEVFEST CEBU 2026</p>
-         <span class="year-pill">CEBU 2026</span>
-         <h2>DEVFEST<br>CEBU 2026</h2>
-         <p>Community-Driven Tech Conference &bull; Attendee &amp; QR Pass Portal</p>
+   <div class="login-shell">
+      <section class="login-hero">
+         <span class="label login-kicker">GDG CEBU PRESENTS</span>
+         <h1 class="df-braces login-title">DevFest</h1>
+         <h2 class="login-sub">CEBU 2026</h2>
+         <p class="login-lede">
+            Community-driven tech conference &bull; Attendee &amp; QR pass portal.
+            Register the crowd, issue digital passes, and verify guests at the door.
+         </p>
+
+         <ul class="login-points">
+            <li><b class="mono">01</b><span>Kiosk registration with live webcam capture</span></li>
+            <li><b class="mono">02</b><span>Digital badge and QR pass for every attendee</span></li>
+            <li><b class="mono">03</b><span>Instant role verification at the entrance</span></li>
+         </ul>
+
+         <div class="login-tags">
+            <span class="year-pill">CEBU 2026</span>
+            <span class="df-chip">SPEAKER</span>
+            <span class="df-chip">VOLUNTEER</span>
+            <span class="df-chip">PARTICIPANT</span>
+         </div>
       </section>
 
       <section class="df-sky pixels login-card">
-         <h2>SIGN IN</h2>
-         <form action="{{ url_for('userlogin') }}" method="post">
-            <p>
+         <h2 class="df-braces login-card-title">Sign In</h2>
+         <p class="login-hint">Console access for the DevFest crew.</p>
+         <form class="login-form" action="{{ url_for('userlogin') }}" method="post">
+            <div class="field">
                <label for="email" class="label">EMAIL</label>
-               <input type="email" id="email" name="email" required autocomplete="username">
-            </p>
-            <p>
+               <input type="email" id="email" name="email" required autocomplete="username" placeholder="you@devfest.ph">
+            </div>
+            <div class="field">
                <label for="password" class="label">PASSWORD</label>
-               <input type="password" id="password" name="password" required autocomplete="current-password">
-            </p>
-            <p>
-               <button type="submit" class="df-btn df-btn-primary">SIGN IN TO CONSOLE</button>
-            </p>
+               <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+            </div>
+            <button type="submit" class="df-btn df-btn-primary login-submit">SIGN IN TO CONSOLE</button>
          </form>
+         <p class="login-foot mono">AUTHORIZED CREW ONLY</p>
       </section>
    </div>
 {% endblock %}

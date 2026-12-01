@@ -41,12 +41,12 @@
             {% endif %}
          </div>
          <table class="pass-table">
-            <tr><td class="label">IDNO</td><td class="mono">{{ attendee['idno'] if attendee else '' }}</td></tr>
-            <tr><td class="label">LASTNAME</td><td>{{ attendee['lastname']|upper if attendee else '' }}</td></tr>
-            <tr><td class="label">FIRSTNAME</td><td>{{ attendee['firstname']|upper if attendee else '' }}</td></tr>
-            <tr><td class="label">CONTACT NO.</td><td class="mono">{{ attendee['contact_no'] if attendee else '' }}</td></tr>
-            <tr><td class="label">AGE</td><td class="mono">{{ attendee['age'] if attendee else '' }}</td></tr>
-            <tr><td class="label">ROLE</td><td>{{ attendee['role']|upper if attendee else '' }}</td></tr>
+            <tr><td class="label">IDNO</td><td class="mono">{{ attendee['idno'] if attendee else '—' }}</td></tr>
+            <tr><td class="label">LASTNAME</td><td>{{ attendee['lastname']|upper if attendee else '—' }}</td></tr>
+            <tr><td class="label">FIRSTNAME</td><td>{{ attendee['firstname']|upper if attendee else '—' }}</td></tr>
+            <tr><td class="label">CONTACT NO.</td><td class="mono">{{ attendee['contact_no'] if attendee else '—' }}</td></tr>
+            <tr><td class="label">AGE</td><td class="mono">{{ attendee['age'] if attendee else '—' }}</td></tr>
+            <tr><td class="label">ROLE</td><td>{{ attendee['role']|upper if attendee else '—' }}</td></tr>
          </table>
       </section>
    </div>
