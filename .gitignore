@@ -3,7 +3,6 @@ static/imgs/
 __pycache__/
 *.pyc
 venv/
-tests/
 .env
 *.db-journal
 *.db-wal
