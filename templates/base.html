@@ -63,6 +63,7 @@
       </div>
    </main>
 
+   <script>window.CSRF_TOKEN = {{ csrf_token() | tojson }};</script>
    <script src="{{ url_for('static', filename='js/input-rules.js') }}"></script>
    <footer>Copyright &copy; GDG Cebu &middot; DevFest Cebu 2026</footer>
 </body>

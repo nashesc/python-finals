@@ -122,7 +122,8 @@
             + '&firstname=' + encodeURIComponent(document.getElementById('firstname').value.trim())
             + '&contact_no=' + encodeURIComponent(document.getElementById('contact').value.trim())
             + '&age=' + encodeURIComponent(document.getElementById('age').value)
-            + '&role=' + encodeURIComponent(document.getElementById('role').value);
+            + '&role=' + encodeURIComponent(document.getElementById('role').value)
+             + '&csrf_token=' + encodeURIComponent(window.CSRF_TOKEN);
 
          Webcam.upload(imgprev.src, url, function(code, text) {
             if (code === 200) {

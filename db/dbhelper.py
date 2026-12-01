@@ -1,6 +1,7 @@
-from sqlite3 import connect,Row
+import os
+from sqlite3 import connect, Row
 
-database:str = "db/devfest.db"
+database:str = os.environ.get('DEVFEST_DB', 'db/devfest.db')
 
 ROLE_SORT_ORDERS: dict[str, str] = {
     "id_desc": "`id` DESC",

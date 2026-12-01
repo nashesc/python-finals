@@ -141,6 +141,7 @@
          <button type="button" onclick="closeadd()" class="modal-close" aria-label="Close">&times;</button>
          <h2 class="df-braces modal-title" id="addtitle">Add Attendee</h2>
          <form id="addform" onsubmit="submitAdd(event)">
+               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="modal-grid">
                <div class="modal-media">
                   <div id="camera" class="cam-box"></div>
@@ -183,6 +184,7 @@
          <h2 class="df-braces modal-title" id="edittitle">Edit Attendee / QR Pass</h2>
          <form id="editform" onsubmit="submitEdit(event)">
             <input type="hidden" name="id" id="eid">
+               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="modal-grid">
                <div class="modal-media">
                   <div id="ecamera" class="cam-box"></div>
@@ -317,7 +319,8 @@
             + '&firstname=' + encodeURIComponent(document.getElementById('afirstname').value.trim())
             + '&contact_no=' + encodeURIComponent(document.getElementById('acontact').value.trim())
             + '&age=' + encodeURIComponent(document.getElementById('aage').value)
-            + '&role=' + encodeURIComponent(document.getElementById('arole').value);
+            + '&role=' + encodeURIComponent(document.getElementById('arole').value)
+             + '&csrf_token=' + encodeURIComponent(window.CSRF_TOKEN);
 
          Webcam.upload(imgprev.src, url, function(code, text) {
             if (code === 200) {
@@ -456,7 +459,8 @@
                + '&firstname=' + encodeURIComponent(firstname)
                + '&contact_no=' + encodeURIComponent(contact)
                + '&age=' + encodeURIComponent(age)
-               + '&role=' + encodeURIComponent(role);
+               + '&role=' + encodeURIComponent(role)
+                + '&csrf_token=' + encodeURIComponent(window.CSRF_TOKEN);
             Webcam.upload(document.getElementById('eimgprev').src, url, function(code, text) {
                if (code === 200) {
                   try { Webcam.reset(); } catch (err) {}

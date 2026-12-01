@@ -1,21 +1,36 @@
 import os
 import re
+import secrets
 from sqlite3 import connect
-from flask import Flask,render_template,request,redirect,url_for,session,flash
-from db.dbhelper import *
+
+from flask import Flask, render_template, request, redirect, url_for, session, flash, abort
+from werkzeug.security import generate_password_hash, check_password_hash
+
+import db.dbhelper as dbhelper
+from db.dbhelper import (
+    get_attendees,
+    getall,
+    getrecord,
+    addrecord,
+    updaterecord,
+    deleterecord,
+    ROLE_SORT_ORDERS,
+)
 
 upload_folder:str = "static/imgs"
 os.makedirs(upload_folder, exist_ok=True)
 
 app:any = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = upload_folder
-app.secret_key = 'd8ff212d491b425994b1f8d504a63424'
-
-database:str = "db/devfest.db"
+app.secret_key = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
+app.config['MAX_CONTENT_LENGTH'] = int(os.environ.get('MAX_UPLOAD_MB', '8')) * 1024 * 1024
 roles:tuple = ('speaker', 'volunteer', 'participant')
 
+PNG_SIGNATURE:bytes = b'\x89PNG\r\n\x1a\n'
+PNG_IEND:bytes = b'\x00\x00\x00\x00IEND\xaeB\x60\x82'
+
 def init_db()->None:
-    conn:any = connect(database)
+    conn:any = connect(dbhelper.database)
     cursor:any = conn.cursor()
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS users (
@@ -39,15 +54,42 @@ def init_db()->None:
     count:int = cursor.execute("SELECT COUNT(*) FROM `users`").fetchone()[0]
     if count == 0:
         cursor.execute("INSERT INTO `users`(`email`,`password`) VALUES(?,?)",
-                       ('admin@gdgcebu.org', 'devfest2026'))
+                       ('admin@gdgcebu.org', generate_password_hash('devfest2026')))
+    legacy:list = cursor.execute("SELECT `id`,`password` FROM `users`").fetchall()
+    for uid, pw in legacy:
+        if not password_is_hashed(pw):
+            cursor.execute("UPDATE `users` SET `password`=? WHERE `id`=?",
+                           (generate_password_hash(pw), uid))
     conn.commit()
     cursor.close()
     conn.close()
 
+def password_is_hashed(value:str)->bool:
+    return value.startswith(('scrypt:', 'pbkdf2:', 'argon2', 'bcrypt'))
+
 init_db()
 
+def csrf_token()->str:
+    token:str = session.get('csrf_token') or ''
+    if not token:
+        token = secrets.token_hex(16)
+        session['csrf_token'] = token
+    return token
+
+app.jinja_env.globals['csrf_token'] = csrf_token
+
+@app.before_request
+def check_csrf()->None:
+    if request.method != 'POST':
+        return
+    token:str = (request.form.get('csrf_token')
+                 or request.args.get('csrf_token')
+                 or request.headers.get('X-CSRFToken') or '')
+    if not token or not secrets.compare_digest(token, session.get('csrf_token') or ''):
+        abort(400, 'CSRF token missing or invalid')
+
 @app.after_request
-def after_request(response)->None:
+def after_request(response)->any:
     response.headers['Cache-Control'] = "no-cache, no-store, must-revalidate"
     return response
 
@@ -68,31 +110,39 @@ def valid_attendee(idno:str, lastname:str, firstname:str, contact_no:str, age:st
 def image_disk_path(idno:str)->str:
     return os.path.join(upload_folder, f"{idno}.png")
 
+def is_png(stream:any)->bool:
+    data:bytes = stream.read()
+    stream.seek(0)
+    return (len(data) >= 33 and data.startswith(PNG_SIGNATURE)
+            and data[12:16] == b'IHDR' and data.endswith(PNG_IEND))
+
 @app.route("/")
-def index()->None:
+def index()->any:
     if 'email' in session:
         return redirect(url_for('main'))
     return render_template("index.html")
 
 @app.route("/userlogin", methods=['POST'])
-def userlogin()->None:
+def userlogin()->any:
     email:str = field('email')
     password:str = request.form.get('password') or ''
-    user:list = getrecord('users', email=email, password=password)
-    if len(user) > 0:
+    user:list = getrecord('users', email=email)
+    if user and check_password_hash(user[0]['password'], password):
+        session.clear()
         session['email'] = email
         flash("LOGIN SUCCESSFUL")
         return redirect(url_for('main'))
+    flash("LOGIN PROPERLY !")
     return redirect(url_for('index'))
 
 @app.route("/logout")
-def logout()->None:
+def logout()->any:
     session.clear()
     flash("LOGGED OUT")
     return redirect(url_for('index'))
 
 @app.route("/main")
-def main()->None:
+def main()->any:
     if 'email' not in session:
         flash("LOGIN PROPERLY !")
         return redirect(url_for('index'))
@@ -114,14 +164,14 @@ def main()->None:
                            role_filter=role_filter, sort_key=sort_key)
 
 @app.route("/register")
-def register()->None:
+def register()->any:
     if 'email' not in session:
         flash("LOGIN PROPERLY !")
         return redirect(url_for('index'))
     return render_template("register.html")
 
 @app.route("/addattendee", methods=['POST'])
-def addattendee()->None:
+def addattendee()->any:
     if 'email' not in session:
         return ("LOGIN PROPERLY !", 401)
 
@@ -137,6 +187,8 @@ def addattendee()->None:
         return ("ALL FIELDS AND PHOTO ARE REQUIRED", 400)
     if not valid_attendee(idno, lastname, firstname, contact_no, age, role):
         return ("INVALID ATTENDEE DETAILS", 400)
+    if not is_png(file.stream):
+        return ("IMAGE MUST BE A VALID PNG", 400)
     if getrecord('devfest', idno=idno):
         return ("IDNO ALREADY EXISTS", 400)
 
@@ -152,11 +204,11 @@ def addattendee()->None:
     return ("ADD FAILED", 500)
 
 @app.route("/save", methods=['POST'])
-def save()->None:
+def save()->any:
     return addattendee()
 
 @app.route("/updateattendee", methods=['POST'])
-def updateattendee()->None:
+def updateattendee()->any:
     if 'email' not in session:
         return ("LOGIN PROPERLY !", 401)
 
@@ -181,6 +233,8 @@ def updateattendee()->None:
         return ("INVALID ATTENDEE DETAILS", 400)
     if any(a['id'] != int(sid) for a in getrecord('devfest', idno=idno)):
         return ("IDNO ALREADY EXISTS", 400)
+    if file and not is_png(file.stream):
+        return ("IMAGE MUST BE A VALID PNG", 400)
 
     old_image:any = existing[0]['image']
     new_image:any = old_image
@@ -207,7 +261,7 @@ def updateattendee()->None:
     return ("UPDATE FAILED", 500)
 
 @app.route("/deleteattendee", methods=['POST'])
-def deleteattendee()->None:
+def deleteattendee()->any:
     if 'email' not in session:
         flash("LOGIN PROPERLY !")
         return redirect(url_for('index'))
@@ -225,14 +279,14 @@ def deleteattendee()->None:
     return redirect(url_for('main'))
 
 @app.route("/checker")
-def checker()->None:
+def checker()->any:
     if 'email' not in session:
         flash("LOGIN PROPERLY !")
         return redirect(url_for('index'))
     return render_template("checker.html", attendees=[], scanned=False)
 
 @app.route("/checkattendee")
-def checkattendee()->None:
+def checkattendee()->any:
     if 'email' not in session:
         flash("LOGIN PROPERLY !")
         return redirect(url_for('index'))
@@ -241,4 +295,5 @@ def checkattendee()->None:
     return render_template("checker.html", attendees=attendees, scanned=True)
 
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0")
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1',
+            host=os.environ.get('HOST', '127.0.0.1'))
