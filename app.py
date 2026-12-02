@@ -9,6 +9,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import db.dbhelper as dbhelper
 from db.dbhelper import (
     get_attendees,
+    get_attended,
     getall,
     getrecord,
     addrecord,
@@ -48,9 +49,13 @@ def init_db()->None:
             contact_no VARCHAR(20) NOT NULL,
             age INTEGER NOT NULL,
             role VARCHAR(20) NOT NULL CHECK (role IN ('speaker', 'volunteer', 'participant')),
-            image VARCHAR(100)
+            image VARCHAR(100),
+            attended INTEGER NOT NULL DEFAULT 0
         )
     """)
+    columns:list = [row[1] for row in cursor.execute("PRAGMA table_info(`devfest`)").fetchall()]
+    if 'attended' not in columns:
+        cursor.execute("ALTER TABLE `devfest` ADD COLUMN `attended` INTEGER NOT NULL DEFAULT 0")
     count:int = cursor.execute("SELECT COUNT(*) FROM `users`").fetchone()[0]
     if count == 0:
         cursor.execute("INSERT INTO `users`(`email`,`password`) VALUES(?,?)",
@@ -103,7 +108,7 @@ def valid_name(value:str)->bool:
 def valid_attendee(idno:str, lastname:str, firstname:str, contact_no:str, age:str, role:str)->bool:
     return (idno.isdigit() and 1 <= len(idno) <= 10
             and valid_name(lastname) and valid_name(firstname)
-            and bool(re.fullmatch(r"\+?[0-9]{7,15}", contact_no))
+            and bool(re.fullmatch(r"09[0-9]{9}", contact_no))
             and age.isdigit() and 10 <= int(age) <= 100
             and role.lower() in roles)
 
@@ -154,14 +159,17 @@ def main()->any:
         sort_key = 'id_desc'
     attendees:list = get_attendees(role_filter, sort_key)
     all_attendees:list = getall('devfest')
+    attended:list = get_attended()
     counts:dict = {
         'total': len(all_attendees),
         'speaker': len([a for a in all_attendees if a['role'] == 'speaker']),
         'volunteer': len([a for a in all_attendees if a['role'] == 'volunteer']),
         'participant': len([a for a in all_attendees if a['role'] == 'participant']),
+        'attended': len(attended),
     }
     return render_template("main.html", slist=attendees, counts=counts,
-                           role_filter=role_filter, sort_key=sort_key)
+                           attended_list=attended, role_filter=role_filter,
+                           sort_key=sort_key)
 
 @app.route("/register")
 def register()->any:
@@ -283,7 +291,8 @@ def checker()->any:
     if 'email' not in session:
         flash("LOGIN PROPERLY !")
         return redirect(url_for('index'))
-    return render_template("checker.html", attendees=[], scanned=False)
+    return render_template("checker.html", attendees=[], scanned=False,
+                           already_attended=False)
 
 @app.route("/checkattendee")
 def checkattendee()->any:
@@ -292,8 +301,32 @@ def checkattendee()->any:
         return redirect(url_for('index'))
     idno:str = field('idno')
     attendees:list = getrecord('devfest', idno=idno) if idno else []
-    return render_template("checker.html", attendees=attendees, scanned=True)
+    already_attended:bool = False
+    if attendees:
+        already_attended = bool(attendees[0]['attended'])
+        if not already_attended:
+            updaterecord('devfest', id=attendees[0]['id'], attended=1)
+    return render_template("checker.html", attendees=attendees, scanned=True,
+                           already_attended=already_attended)
 
 if __name__ == "__main__":
     app.run(debug=os.environ.get('FLASK_DEBUG') == '1',
             host=os.environ.get('HOST', '127.0.0.1'))
+
+
+
+# pip install virtualenv / python.exe -m pip install virtualenv
+# virtualenv venv / python.exe -m virtualenv venv 
+# venv\Scripts\activate  
+# pip install flask / python.exe -m pip install flask
+# pip show flask
+# py -m sqlite3 db/school.db / py -m sqlite3 school.db - when in db directory
+
+# SELECT name FROM sqlite_master WHERE type='table';
+# SELECT sql FROM sqlite_master WHERE type='table';
+
+# PRAGMA table_info(students);
+# PRAGMA table_info(users);
+
+# SELECT * FROM students;
+# SELECT * FROM users;

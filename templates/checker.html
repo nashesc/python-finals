@@ -26,6 +26,11 @@
                {% else %}
                   <div class="banner banner-participant">VERIFIED PARTICIPANT &mdash; GENERAL PASS</div>
                {% endif %}
+               {% if already_attended %}
+                  <div class="banner banner-already">ALREADY ATTENDED &mdash; CHECKED IN EARLIER</div>
+               {% else %}
+                  <div class="banner banner-checked">CHECKED IN &mdash; ATTENDED RECORDED</div>
+               {% endif %}
             {% else %}
                <div class="banner banner-invalid">ATTENDEE NOT FOUND &mdash; INVALID QR</div>
             {% endif %}

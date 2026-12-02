@@ -278,6 +278,24 @@ a { color: var(--braces); }
 .mobile-only { display: none; }
 .empty-row { text-align: center; color: var(--muted); padding: 28px; }
 
+/* Attendance marker + attended section */
+.attended-col,
+.attendee-table th.attended-col,
+.attendee-table td.attended-col { text-align: right; }
+.attended-pill {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    background: var(--gdg-green);
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+}
+.attended-section { margin-top: 24px; border-color: var(--gdg-green); }
+.attended-title { margin: 8px 12px 4px; font-size: 1.2rem; }
+
 /* Modals */
 .modal-card {
     position: relative;
@@ -378,6 +396,8 @@ a { color: var(--braces); }
 .banner-volunteer { background: var(--gdg-green); }
 .banner-participant { background: var(--gdg-blue); }
 .banner-invalid { background: #7F1D1D; }
+.banner-checked { background: var(--gdg-green); }
+.banner-already { background: var(--gdg-yellow); color: #08090C; }
 .pass-table { width: 100%; border-collapse: collapse; }
 .pass-table td { padding: 8px 4px; border-bottom: 1px solid rgba(15,23,42,0.15); }
 

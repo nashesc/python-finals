@@ -20,8 +20,9 @@ class TestValidAttendee(unittest.TestCase):
     def test_valid_record(self):
         self.assertTrue(valid_attendee('20260001', 'Dela Cruz', 'Juan', '09171234567', '22', 'speaker'))
 
-    def test_contact_optional_plus(self):
-        self.assertTrue(valid_attendee('1', 'X', 'Y', '+639171234567', '30', 'volunteer'))
+    def test_contact_accepts_eleven_digits_starting_09(self):
+        for contact in ('09171234567', '09000000000', '09999999999'):
+            self.assertTrue(valid_attendee('1', 'X', 'Y', contact, '30', 'volunteer'), contact)
 
     def test_idno_must_be_digits_1_to_10(self):
         for idno in ('', 'abc', '12a4', '12345678901', '+123', '-1'):
@@ -33,9 +34,11 @@ class TestValidAttendee(unittest.TestCase):
         self.assertTrue(valid_attendee('1', 'X', 'Y', '09171234567', '10', 'speaker'))
         self.assertTrue(valid_attendee('1', 'X', 'Y', '09171234567', '100', 'speaker'))
 
-    def test_contact_rejects_letters_and_short(self):
-        for contact in ('', '12345', '+12345', '0917a234567', 'call me', '0917-123-4567'):
-            self.assertFalse(valid_attendee('1', 'X', 'Y', contact, '22', 'speaker'), contact)
+    def test_contact_rejects_wrong_length_prefix_and_symbols(self):
+        for contact in ('', '12345', '0917123456', '091712345678', '0917123456a',
+                        '19171234567', '08171234567', '+639171234567', '0917-123-4567',
+                        'call me', ' 09171234567'):
+            self.assertFalse(valid_attendee('1', 'X', 'Y', contact, '22', 'speaker'), repr(contact))
 
     def test_role_whitelist_case_insensitive(self):
         self.assertTrue(valid_attendee('1', 'X', 'Y', '09171234567', '22', 'SPEAKER'))

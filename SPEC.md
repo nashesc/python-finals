@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS devfest (
 | `idno` | `VARCHAR(10)` | `UNIQUE NOT NULL` | Numeric badge/attendee ID (`1`–`10` digits, e.g., `20260001`). Encoded in the QR code and used as the image filename (`imgs/20260001.png`). |
 | `lastname` | `VARCHAR(50)` | `NOT NULL` | Attendee family name (e.g., `Dela Cruz`). |
 | `firstname` | `VARCHAR(50)` | `NOT NULL` | Attendee given name (e.g., `Juan`). |
-| `contact_no` | `VARCHAR(20)` | `NOT NULL` | Mobile/contact number (e.g., `09171234567` or `+639171234567`). |
+| `contact_no` | `VARCHAR(20)` | `NOT NULL` | PH mobile number, exactly 11 digits starting with `09` (e.g., `09171234567`). |
 | `age` | `INTEGER` | `NOT NULL` | Attendee age (`10`–`100`). |
 | `role` | `VARCHAR(20)` | `NOT NULL` | Conference role: `'speaker'`, `'volunteer'`, or `'participant'`. |
 | `image` | `VARCHAR(100)` | Nullable | Relative path inside `static/` (stored as `imgs/<idno>.png`). |
@@ -149,7 +149,7 @@ def get_attendees(role_filter: str = "all", sort_key: str = "id_desc") -> list:
 1. **Input Sanitization & Rules:**
    - `idno`: Must satisfy `idno.isdigit() and 1 <= len(idno) <= 10`.
    - `lastname` & `firstname`: Trimmed non-empty strings, max 50 chars, matching letters/spaces/hyphens/apostrophes.
-   - `contact_no`: Normalized string matching `^\+?[0-9]{7,15}$` (e.g., `09171234567` or `+639171234567`).
+   - `contact_no`: Normalized string matching `^09[0-9]{9}$` - exactly 11 digits starting with `09` (e.g., `09171234567`); letters, the +63 form and other lengths are rejected.
    - `age`: Parsed `int(age)` where `10 <= age <= 100`.
    - `role`: Normalized lowercase `role.lower()` checked against `{'speaker', 'volunteer', 'participant'}`.
 2. **Preventing Path Doubling & Orphaned Photos:**

@@ -124,5 +124,27 @@ class TestApp(unittest.TestCase):
                 os.remove(saved)
 
 
+    def test_checkattendee_marks_attended_and_flags_repeat_scan(self):
+        self._login()
+        self.client.get('/register')
+        self.client.post('/save', data=self._attendee_fields())
+        saved = os.path.join(app.upload_folder, '20260001.png')
+        try:
+            first = self.client.get('/checkattendee?idno=20260001')
+            self.assertEqual(first.status_code, 200)
+            self.assertIn(b'CHECKED IN', first.data)
+            self.assertEqual(app.getrecord('devfest', idno='20260001')[0]['attended'], 1)
+
+            second = self.client.get('/checkattendee?idno=20260001')
+            self.assertIn(b'ALREADY ATTENDED', second.data)
+
+            dashboard = self.client.get('/main')
+            self.assertIn(b'Attended', dashboard.data)
+            self.assertIn(b'ATTENDED', dashboard.data)
+        finally:
+            if os.path.exists(saved):
+                os.remove(saved)
+
+
 if __name__ == '__main__':
     unittest.main()

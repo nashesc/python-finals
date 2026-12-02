@@ -107,6 +107,11 @@ def updaterecord(table:str,**kwargs)->bool:
     sql:str = f"UPDATE `{table}` SET {fld} WHERE `{keys[0]}`=? "
     return postprocess(sql, newvals + [vals[0]])
 
+def get_attended()->list:
+    sql:str = ("SELECT * FROM `devfest` WHERE `attended`=1 "
+               "ORDER BY `lastname` ASC, `firstname` ASC")
+    return getprocess(sql, [])
+
 def get_attendees(role_filter:str = "all", sort_key:str = "id_desc")->list:
     order_clause:str = ROLE_SORT_ORDERS.get(sort_key, ROLE_SORT_ORDERS["id_desc"])
     if role_filter in ("speaker", "volunteer", "participant"):
